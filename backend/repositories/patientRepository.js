@@ -10,6 +10,7 @@ const userAttributes = [
   "telefon",
   "dogum_tarihi",
   "aktif",
+  "arsiv_tarihi",
 ];
 
 const create = async (data, transaction = null) => {
@@ -60,6 +61,8 @@ const findByDoctorIdWithUser = async (doctorId, transaction = null) => {
       {
         model: User,
         attributes: userAttributes,
+        where: { arsiv_tarihi: null },
+        required: true,
       },
     ],
     transaction,
@@ -119,7 +122,51 @@ const countByDoctorId = async (doctorId) => {
     where: {
       doktor_id: doctorId,
     },
+    include: [
+      {
+        model: User,
+        attributes: [],
+        where: { arsiv_tarihi: null },
+        required: true,
+      },
+    ],
   });
+};
+const findActivePatientIds = async () => {
+  const patients = await Patient.findAll({
+    attributes: ["id"],
+    include: [
+      {
+        model: User,
+        attributes: [],
+        where: { arsiv_tarihi: null },
+        required: true,
+      },
+    ],
+    raw: true,
+  });
+
+  return patients.map((patient) => patient.id);
+};
+
+const updateDoctorByIds = async (patientIds, doctorId, transaction = null) => {
+  if (!patientIds.length) {
+    return [0];
+  }
+
+  return Patient.update(
+    {
+      doktor_id: doctorId,
+    },
+    {
+      where: {
+        id: {
+          [Op.in]: patientIds,
+        },
+      },
+      transaction,
+    },
+  );
 };
 
 module.exports = {
@@ -133,4 +180,6 @@ module.exports = {
   findByIdAndDoctorId,
   findByIdsWithUser,
   countByDoctorId,
+  findActivePatientIds,
+  updateDoctorByIds
 };

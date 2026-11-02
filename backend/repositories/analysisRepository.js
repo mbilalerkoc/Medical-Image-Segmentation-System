@@ -23,32 +23,62 @@ const countByPatientId = async (patientId) => {
   });
 };
 
-const countByDoctorId = async (doctorId) => {
-  return Analysis.count({
-    where: {
-      doktor_id: doctorId,
-    },
-  });
+const countByDoctorId = async (doctorId, activePatientIds = null) => {
+  const where = {
+    doktor_id: doctorId,
+  };
+
+  if (Array.isArray(activePatientIds)) {
+    if (activePatientIds.length === 0) return 0;
+
+    where.hasta_id = {
+      [Op.in]: activePatientIds,
+    };
+  }
+
+  return Analysis.count({ where });
 };
 
-const countCompletedByDoctorId = async (doctorId) => {
-  return Analysis.count({
-    where: {
-      doktor_id: doctorId,
-      durum: {
-        [Op.in]: ["tamamlandi", "onaylandi"],
-      },
+const countCompletedByDoctorId = async (
+  doctorId,
+  activePatientIds = null,
+) => {
+  const where = {
+    doktor_id: doctorId,
+    durum: {
+      [Op.in]: ["tamamlandi", "onaylandi"],
     },
-  });
+  };
+
+  if (Array.isArray(activePatientIds)) {
+    if (activePatientIds.length === 0) return 0;
+
+    where.hasta_id = {
+      [Op.in]: activePatientIds,
+    };
+  }
+
+  return Analysis.count({ where });
 };
 
-const countPendingByDoctorId = async (doctorId) => {
-  return Analysis.count({
-    where: {
-      doktor_id: doctorId,
-      durum: "bekliyor",
-    },
-  });
+const countPendingByDoctorId = async (
+  doctorId,
+  activePatientIds = null,
+) => {
+  const where = {
+    doktor_id: doctorId,
+    durum: "bekliyor",
+  };
+
+  if (Array.isArray(activePatientIds)) {
+    if (activePatientIds.length === 0) return 0;
+
+    where.hasta_id = {
+      [Op.in]: activePatientIds,
+    };
+  }
+
+  return Analysis.count({ where });
 };
 
 const findByPatientId = async (patientId) => {

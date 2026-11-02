@@ -234,7 +234,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #050914;
+  background: var(--analysis-details-bg);
   overflow: hidden;
 }
 

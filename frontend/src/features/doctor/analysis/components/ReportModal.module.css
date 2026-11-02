@@ -162,7 +162,7 @@
 .overlayImage {
   display: block;
   object-fit: contain;
-  background: #000;
+  background: var(--analysis-details-bg);
 }
 
 .originalImage {

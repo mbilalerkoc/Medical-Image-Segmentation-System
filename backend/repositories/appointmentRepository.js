@@ -44,33 +44,58 @@ const findUpcomingByPatientId = async (
   });
 };
 
-const countTodayByDoctorId = async (doctorId, start, end) => {
-  return Appointment.count({
-    where: {
-      doktor_id: doctorId,
-      tarih_saat: {
-        [Op.gte]: start,
-        [Op.lt]: end,
-      },
-      durum: {
-        [Op.ne]: "iptal_edildi",
-      },
+const countTodayByDoctorId = async (
+  doctorId,
+  start,
+  end,
+  activePatientIds = null,
+) => {
+  const where = {
+    doktor_id: doctorId,
+    tarih_saat: {
+      [Op.gte]: start,
+      [Op.lt]: end,
     },
-  });
+    durum: {
+      [Op.ne]: "iptal_edildi",
+    },
+  };
+
+  if (Array.isArray(activePatientIds)) {
+    if (activePatientIds.length === 0) return 0;
+
+    where.hasta_id = {
+      [Op.in]: activePatientIds,
+    };
+  }
+
+  return Appointment.count({ where });
 };
 
-const countUpcomingByDoctorId = async (doctorId, now = new Date()) => {
-  return Appointment.count({
-    where: {
-      doktor_id: doctorId,
-      tarih_saat: {
-        [Op.gte]: now,
-      },
-      durum: {
-        [Op.ne]: "iptal_edildi",
-      },
+const countUpcomingByDoctorId = async (
+  doctorId,
+  now = new Date(),
+  activePatientIds = null,
+) => {
+  const where = {
+    doktor_id: doctorId,
+    tarih_saat: {
+      [Op.gte]: now,
     },
-  });
+    durum: {
+      [Op.ne]: "iptal_edildi",
+    },
+  };
+
+  if (Array.isArray(activePatientIds)) {
+    if (activePatientIds.length === 0) return 0;
+
+    where.hasta_id = {
+      [Op.in]: activePatientIds,
+    };
+  }
+
+  return Appointment.count({ where });
 };
 
 const findTodayByDoctorId = async (doctorId, start, end, limit = 6) => {
@@ -258,6 +283,39 @@ const findPatientAppointments = async (
   });
 };
 
+const transferUpcomingByDoctorAndPatientIds = async (
+  doctorId,
+  newDoctorId,
+  patientIds,
+  transferDate,
+  transaction = null,
+) => {
+  if (!patientIds.length) {
+    return [0];
+  }
+
+  return Appointment.update(
+    {
+      doktor_id: newDoctorId,
+    },
+    {
+      where: {
+        doktor_id: doctorId,
+        hasta_id: {
+          [Op.in]: patientIds,
+        },
+        tarih_saat: {
+          [Op.gte]: transferDate,
+        },
+        durum: {
+          [Op.ne]: "iptal_edildi",
+        },
+      },
+      transaction,
+    },
+  );
+};
+
 module.exports = {
   countUpcomingByPatientId,
   findUpcomingByPatientId,
@@ -271,4 +329,5 @@ module.exports = {
   save,
   findApprovedBetween,
   findPatientAppointments,
+  transferUpcomingByDoctorAndPatientIds,
 };

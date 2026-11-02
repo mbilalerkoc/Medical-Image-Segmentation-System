@@ -2,7 +2,6 @@ const appointmentRepository = require("../repositories/appointmentRepository");
 const doctorRepository = require("../repositories/doctorRepository");
 const patientRepository = require("../repositories/patientRepository");
 const notificationRepository = require("../repositories/notificationRepository");
-
 const notificationService = require("./notificationService");
 
 const REMINDER_HOURS = 24;
@@ -22,11 +21,11 @@ const sendAppointmentReminders = async () => {
 
     for (const appointment of appointments) {
       try {
-        const doctor = await doctorRepository.findById(appointment.doktor_id);
+        const doctor = await doctorRepository.findByIdWithActiveUser(
+          appointment.doktor_id,
+        );
 
-        if (!doctor?.user_id) {
-          continue;
-        }
+        if (!doctor?.user_id) continue;
 
         const alreadySent =
           await notificationRepository.findAppointmentReminder(
@@ -34,17 +33,16 @@ const sendAppointmentReminders = async () => {
             appointment.id,
           );
 
-        if (alreadySent) {
-          continue;
-        }
+        if (alreadySent) continue;
 
         const patient = await patientRepository.findByIdWithUser(
           appointment.hasta_id,
         );
 
-        const hastaAdi = patient?.User
-          ? `${patient.User.ad || ""} ${patient.User.soyad || ""}`.trim()
-          : null;
+        if (!patient?.User || patient.User.arsiv_tarihi) continue;
+
+        const hastaAdi =
+          `${patient.User.ad || ""} ${patient.User.soyad || ""}`.trim();
 
         await notificationService.createFromEvent({
           kullaniciId: doctor.user_id,
@@ -61,16 +59,14 @@ const sendAppointmentReminders = async () => {
         });
       } catch (error) {
         console.error(
-          `Randevu #${appointment.id} hatırlatıcısı oluşturulamadı:`,
+          `Randevu hatırlatması gönderilemedi (ID: ${appointment.id}):`,
           error.message,
         );
       }
     }
   } catch (error) {
-    console.error("Randevu hatırlatma işlemi başarısız:", error.message);
+    console.error("RANDEVU HATIRLATMA HATASI:", error.message);
   }
 };
 
-module.exports = {
-  sendAppointmentReminders,
-};
+module.exports = { sendAppointmentReminders };

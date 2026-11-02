@@ -9,7 +9,9 @@
   color: var(--text-white);
   border-right: 1px solid var(--sidebar-border);
   box-shadow: var(--sidebar-shadow);
-  transition: width var(--transition-normal), min-width var(--transition-normal);
+  transition:
+    width var(--transition-normal),
+    min-width var(--transition-normal);
 }
 
 .sidebarCollapsed {
@@ -137,7 +139,9 @@
   font-weight: var(--font-semibold);
   text-align: left;
   cursor: pointer;
-  transition: background var(--transition-normal), color var(--transition-normal);
+  transition:
+    background var(--transition-normal),
+    color var(--transition-normal);
 }
 
 .menuButton:hover {
@@ -204,7 +208,9 @@
   border-radius: var(--radius-sm);
   background: var(--sidebar-surface);
   color: var(--sidebar-text-muted);
-  transition: background var(--transition-normal), color var(--transition-normal);
+  transition:
+    background var(--transition-normal),
+    color var(--transition-normal);
 }
 
 .menuButton:hover .menuIcon {
@@ -235,14 +241,64 @@
   pointer-events: none;
   opacity: 0;
   transform: translateY(-50%) translateX(-4px);
-  transition: opacity var(--transition-fast), transform var(--transition-fast);
+  transition:
+    opacity var(--transition-fast),
+    transform var(--transition-fast);
 }
 
 .sidebarCollapsed .menuButton:hover::after {
   opacity: 1;
   transform: translateY(-50%) translateX(0);
 }
+.navigationHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
 
+.menuTitle {
+  margin: 0;
+  padding: 0 12px;
+  color: var(--sidebar-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-extrabold);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+
+.toggleButton {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--sidebar-border);
+  border-radius: var(--radius-md);
+  background: var(--sidebar-surface);
+  color: var(--sidebar-text-secondary);
+  cursor: pointer;
+  transition:
+    background var(--transition-normal),
+    border-color var(--transition-normal),
+    color var(--transition-normal);
+}
+
+.toggleButton:hover {
+  background: var(--sidebar-hover);
+  border-color: var(--sidebar-accent);
+  color: var(--sidebar-accent);
+}
+
+.sidebarCollapsed .navigationHeader {
+  justify-content: center;
+}
+
+.sidebarCollapsed .menuTitle {
+  display: none;
+}
 /* RESPONSIVE */
 @media (max-width: 900px) {
   .sidebar {

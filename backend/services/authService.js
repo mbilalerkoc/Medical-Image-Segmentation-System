@@ -73,6 +73,13 @@ const login = async (email, sifre) => {
     throw serviceError(401, "Geçersiz e-posta veya şifre.");
   }
 
+  if (user.arsiv_tarihi) {
+    throw serviceError(
+      403,
+      "Hesabınız arşivlenmiştir. Lütfen yöneticiyle iletişime geçin.",
+    );
+  }
+
   if (!user.aktif) {
     throw serviceError(
       403,
@@ -110,7 +117,30 @@ const setPassword = async (token, sifre) => {
     throw serviceError(400, "Geçersiz veya süresi dolmuş link.");
   }
 
+  if (decoded.purpose !== "invite") {
+    throw serviceError(400, "Geçersiz veya süresi dolmuş link.");
+  }
+
   const user = await userRepository.findById(decoded.id);
+
+  if (!user) {
+    throw serviceError(404, "Kullanıcı bulunamadı.");
+  }
+
+  if (user.arsiv_tarihi) {
+    throw serviceError(
+      403,
+      "Hesabınız arşivlenmiştir. Lütfen yöneticiyle iletişime geçin.",
+    );
+  }
+
+  if (user.sifre) {
+    throw serviceError(
+      400,
+      "Bu hesabın şifresi zaten belirlenmiş. Giriş yapabilirsiniz.",
+    );
+  }
+
 
   if (!user) {
     throw serviceError(404, "Kullanıcı bulunamadı.");

@@ -84,6 +84,7 @@ const addPatient = async (userId, data) => {
     const inviteToken = jwt.sign(
       {
         id: newUser.id,
+        purpose: "invite",
       },
       process.env.JWT_SECRET,
       {
@@ -249,6 +250,10 @@ const getPatientById = async (userId, patientId) => {
     throw serviceError(404, "Hasta bulunamadı.");
   }
 
+  if (patient.User?.arsiv_tarihi) {
+    throw serviceError(404, "Hasta bulunamadı.");
+  }
+  
   if (Number(patient.doktor_id) !== Number(doctor.id)) {
     throw serviceError(403, "Bu hastayı görüntüleme yetkiniz bulunmuyor.");
   }

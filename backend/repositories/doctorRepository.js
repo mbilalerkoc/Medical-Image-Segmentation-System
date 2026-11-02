@@ -68,6 +68,69 @@ const findByIdsWithUserAndClinic = async (doctorIds) => {
     ],
   });
 };
+const findByIdWithActiveUser = async (doctorId, transaction = null) =>
+  Doctor.findByPk(doctorId, {
+    include: [
+      {
+        model: User,
+        attributes: ["id"],
+        where: { arsiv_tarihi: null },
+        required: true,
+      },
+    ],
+    transaction,
+  });
+
+const findTransferCandidatesByClinic = async (clinicId, excludeDoctorId) => {
+  return Doctor.findAll({
+    where: {
+      klinik_id: clinicId,
+      id: {
+        [Op.ne]: excludeDoctorId,
+      },
+    },
+    attributes: ["id", "user_id", "klinik_id", "unvan", "uzmanlik"],
+    include: [
+      {
+        model: User,
+        attributes: ["id", "ad", "soyad"],
+        where: {
+          rol: "doktor",
+          aktif: true,
+          arsiv_tarihi: null,
+        },
+        required: true,
+      },
+    ],
+    order: [["id", "ASC"]],
+  });
+};
+
+const findTransferCandidateById = async (
+  doctorId,
+  clinicId,
+  transaction = null,
+) => {
+  return Doctor.findOne({
+    where: {
+      id: doctorId,
+      klinik_id: clinicId,
+    },
+    include: [
+      {
+        model: User,
+        attributes: ["id", "ad", "soyad", "rol", "aktif", "arsiv_tarihi"],
+        where: {
+          rol: "doktor",
+          aktif: true,
+          arsiv_tarihi: null,
+        },
+        required: true,
+      },
+    ],
+    transaction,
+  });
+};
 
 module.exports = {
   findByUserId,
@@ -75,4 +138,7 @@ module.exports = {
   findById,
   create,
   findByIdsWithUserAndClinic,
+  findByIdWithActiveUser,
+  findTransferCandidatesByClinic,
+  findTransferCandidateById,
 };

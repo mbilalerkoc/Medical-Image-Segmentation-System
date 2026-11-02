@@ -83,13 +83,33 @@ const predictAndSave = async ({ userId, modelAdi, file, data }) => {
     throw serviceError(400, "Yüklenen dosya okunamadı.");
   }
 
-  const response = await axios.post(pythonUrl, formData, {
-    headers: {
-      ...formData.getHeaders(),
-    },
-  });
+  let aiResult;
 
-  const aiResult = response.data;
+  try {
+    const response = await axios.post(pythonUrl, formData, {
+      headers: {
+        ...formData.getHeaders(),
+      },
+    });
+
+    aiResult = response.data;
+  } catch (error) {
+    console.error("Python AI servisi bağlantı hatası:", error.message);
+
+    const isConnectionRefused =
+      error.code === "ECONNREFUSED" ||
+      error.cause?.code === "ECONNREFUSED" ||
+      /ECONNREFUSED/.test(error.message || "");
+
+    if (isConnectionRefused) {
+      throw serviceError(
+        503,
+        "AI servisine bağlanılamadı. Lütfen AI servisini başlatınız veya çalışıp çalışmadığını kontrol ediniz.",
+      );
+    }
+
+    throw error;
+  }
 
   const analysis = await analysisRepository.create({
     hasta_id: patient.id,

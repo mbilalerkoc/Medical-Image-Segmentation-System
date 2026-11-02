@@ -10,6 +10,7 @@ const settingsRoutes = require("./routes/settings");
 const appointmentRoutes = require("./routes/appointment");
 const notificationRoutes = require("./routes/notification");
 const reportRoutes = require("./routes/report");
+const adminRoutes = require("./routes/admin");
 const {
   sendAppointmentReminders,
 } = require("./services/appointmentReminderService");
@@ -30,6 +31,8 @@ app.use(
     extended: true,
   }),
 );
+
+app.use("/api/admin", adminRoutes);
 
 app.use("/uploads", express.static("uploads"));
 

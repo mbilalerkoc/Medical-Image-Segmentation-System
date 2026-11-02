@@ -26,6 +26,10 @@ const getDashboard = async (userId) => {
   const todayEnd = new Date(todayStart);
   todayEnd.setDate(todayEnd.getDate() + 1);
 
+  const activePatientIds = await patientRepository.findActivePatientIds();
+
+  
+
   const [
     toplamHasta,
     toplamAnaliz,
@@ -38,15 +42,24 @@ const getDashboard = async (userId) => {
   ] = await Promise.all([
     patientRepository.countByDoctorId(doctor.id),
 
-    analysisRepository.countByDoctorId(doctor.id),
+    analysisRepository.countByDoctorId(doctor.id, activePatientIds),
 
-    analysisRepository.countCompletedByDoctorId(doctor.id),
+    analysisRepository.countCompletedByDoctorId(doctor.id, activePatientIds),
 
-    analysisRepository.countPendingByDoctorId(doctor.id),
+    analysisRepository.countPendingByDoctorId(doctor.id, activePatientIds),
 
-    appointmentRepository.countTodayByDoctorId(doctor.id, todayStart, todayEnd),
+    appointmentRepository.countTodayByDoctorId(
+      doctor.id,
+      todayStart,
+      todayEnd,
+      activePatientIds,
+    ),
 
-    appointmentRepository.countUpcomingByDoctorId(doctor.id, now),
+    appointmentRepository.countUpcomingByDoctorId(
+      doctor.id,
+      now,
+      activePatientIds,
+    ),
 
     analysisRepository.findRecentByDoctorId(doctor.id, 6),
 
@@ -93,14 +106,11 @@ const getDashboard = async (userId) => {
 
   const sonAnalizler = analyses.map((analysis) => {
     const patient = patientMap[analysis.hasta_id];
-
     const report = reportMap[analysis.id];
 
     return {
       id: analysis.id,
-
       analiz_adi: analysis.analiz_adi || `Analiz #${analysis.id}`,
-
       hasta_id: analysis.hasta_id,
 
       hasta_adi: patient?.User
@@ -108,13 +118,9 @@ const getDashboard = async (userId) => {
         : "-",
 
       tc_kimlik: patient?.tc_kimlik || "-",
-
       organ: analysis.organ,
-
       model: analysis.model,
-
       durum: analysis.durum,
-
       tarih: report?.olusturulma_tarihi || analysis.olusturulma_tarihi,
     };
   });
@@ -124,7 +130,6 @@ const getDashboard = async (userId) => {
 
     return {
       id: appointment.id,
-
       hasta_id: appointment.hasta_id,
 
       hasta_adi: patient?.User
@@ -132,15 +137,10 @@ const getDashboard = async (userId) => {
         : "-",
 
       tc_kimlik: patient?.tc_kimlik || "-",
-
       telefon: patient?.User?.telefon || null,
-
       tarih_saat: appointment.tarih_saat,
-
       sure_dakika: appointment.sure_dakika,
-
       randevu_nedeni: appointment.randevu_nedeni,
-
       durum: appointment.durum,
     };
   });
@@ -148,20 +148,14 @@ const getDashboard = async (userId) => {
   return {
     istatistikler: {
       toplam_hasta: toplamHasta,
-
       toplam_analiz: toplamAnaliz,
-
       tamamlanan_analiz: tamamlananAnaliz,
-
       bekleyen_analiz: bekleyenAnaliz,
-
       bugunku_randevu: bugunkuRandevu,
-
       yaklasan_randevu: yaklasanRandevu,
     },
 
     son_analizler: sonAnalizler,
-
     bugunku_randevular: bugunkuRandevular,
   };
 };

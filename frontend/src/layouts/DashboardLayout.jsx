@@ -18,15 +18,13 @@ const DashboardLayout = ({ children, title }) => {
 
   return (
     <div className={styles.layout}>
-      <Sidebar collapsed={sidebarCollapsed} />
+      <Sidebar
+        collapsed={sidebarCollapsed}
+        onToggleSidebar={handleToggleSidebar}
+      />
 
       <main className={styles.main}>
-        <Navbar
-          title={title}
-          sidebarCollapsed={sidebarCollapsed}
-          onToggleSidebar={handleToggleSidebar}
-        />
-
+        <Navbar title={title} />
         <div className={styles.content}>{children}</div>
       </main>
     </div>

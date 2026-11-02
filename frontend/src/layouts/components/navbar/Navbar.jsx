@@ -14,16 +14,14 @@ const getStoredUser = () => {
   }
 };
 
-const Navbar = ({ title, sidebarCollapsed, onToggleSidebar }) => {
+const Navbar = ({ title }) => {
   const navigate = useNavigate();
   const { clearUnreadCount } = useNotifications();
-
   const profileRef = useRef(null);
 
   const [profileOpen, setProfileOpen] = useState(false);
   const [user, setUser] = useState(getStoredUser);
 
-  /* KULLANICI DEĞİŞİKLİKLERİNİ DİNLE */
   useEffect(() => {
     const syncUser = () => {
       setUser(getStoredUser());
@@ -38,7 +36,6 @@ const Navbar = ({ title, sidebarCollapsed, onToggleSidebar }) => {
     };
   }, []);
 
-  /* DIŞARI TIKLAMA */
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (profileRef.current && !profileRef.current.contains(event.target)) {
@@ -56,35 +53,24 @@ const Navbar = ({ title, sidebarCollapsed, onToggleSidebar }) => {
   const initials =
     `${user.ad?.[0] || ""}${user.soyad?.[0] || ""}`.toUpperCase() || "PV";
 
-  /* ROLE GÖRE KULLANICI BİLGİSİ */
   const getDisplayName = () => {
     if (user.rol === "doktor") {
-      const doctorTitle = user.unvan || "Dr.";
-      return `${doctorTitle} ${fullName}`;
+      return `${user.unvan || "Dr."} ${fullName}`;
     }
 
     return fullName;
   };
 
   const getAccountLabel = () => {
-    if (user.rol === "doktor") {
-      return user.klinik_adi || "Doktor hesabı";
-    }
-
-    if (user.rol === "hasta") {
-      return "Hasta hesabı";
-    }
-
-    if (user.rol === "superadmin") {
-      return "Yönetici hesabı";
-    }
+    if (user.rol === "doktor") return user.klinik_adi || "Doktor hesabı";
+    if (user.rol === "hasta") return "Hasta hesabı";
+    if (user.rol === "superadmin") return "Yönetici hesabı";
 
     return "Kullanıcı hesabı";
   };
 
   const displayName = getDisplayName();
   const accountLabel = getAccountLabel();
-
   const profilePhoto = getProfilePhotoUrl(user.profil_resmi);
 
   const handleLogout = () => {
@@ -93,36 +79,12 @@ const Navbar = ({ title, sidebarCollapsed, onToggleSidebar }) => {
 
     clearUnreadCount();
 
-    navigate("/login", {
-      replace: true,
-    });
+    navigate("/login", { replace: true });
   };
 
   return (
     <header className={styles.navbar}>
       <div className={styles.leftSection}>
-        <button
-          type="button"
-          className={styles.toggleButton}
-          onClick={onToggleSidebar}
-          aria-label={sidebarCollapsed ? "Menüyü genişlet" : "Menüyü daralt"}
-        >
-          <svg
-            width="21"
-            height="21"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="1.8"
-              d="M4 6h16M4 12h16M4 18h16"
-            />
-          </svg>
-        </button>
-
         <div className={styles.titleArea}>
           <h1>{title}</h1>
         </div>
@@ -190,7 +152,6 @@ const Navbar = ({ title, sidebarCollapsed, onToggleSidebar }) => {
 
                 <div>
                   <strong>{displayName}</strong>
-
                   <span>{user.email || accountLabel}</span>
                 </div>
               </div>

@@ -258,9 +258,21 @@ const NewAnalysis = () => {
     } catch (error) {
       console.error("Analiz hatası:", error);
 
-      toast.error(
-        error.response?.data?.mesaj || "Analiz sırasında bir hata oluştu.",
+      const responseMessage =
+        error.response?.data?.mesaj || error.response?.data?.message || "";
+
+      const isAiServiceError = /AI servisine bağlanılamadı|ECONNREFUSED/i.test(
+        `${responseMessage} ${error.message || ""}`,
       );
+
+      if (isAiServiceError) {
+        toast.warning(
+          responseMessage ||
+            "AI servisine bağlanılamadı. Lütfen AI servisini başlatınız veya çalışıp çalışmadığını kontrol ediniz.",
+        );
+      } else {
+        toast.error(responseMessage || "Analiz sırasında bir hata oluştu.");
+      }
     } finally {
       setLoading(false);
     }
