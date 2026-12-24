@@ -1,441 +1,116 @@
-Seçilen model yapay zeka servisine gönderilir ve ilgili model görüntü üzerinde segmentasyon işlemini gerçekleştirir.
+# PathoVision — Tıbbi Görüntü Segmentasyon Sistemi
 
-Bu yapı sayesinde modeller aynı sistem içerisinde bağımsız olarak kullanılabilir ve sonuçları karşılaştırılabilir.
+**PathoVision**, medikal görüntüler üzerinde yapay zekâ destekli analiz yapmayı sağlayan uçtan uca bir web uygulamasıdır. Yalnızca bir yapay zekâ modeli geliştirmek yerine; modelin doktorlar tarafından sade bir web arayüzü üzerinden kullanılabildiği, hasta ve randevu takibinin yapılabildiği bütünleşik bir sistem olarak tasarlanmıştır.
 
 ---
 
-## 🔬 Yapay Zeka Analiz Sonuçları
+## 🧠 Model Geliştirme Süreci
 
-Bir medikal görüntü analiz edildiğinde sistem yalnızca segmentasyon maskesi üretmez.
+PathoVision’da beyin ve böbrek görüntüleri üzerinde sorunlu (patolojik) bölgeleri tespit etmek için **U-Net** ve **U-Net++** yapay zekâ modelleri geliştirilmiştir.
 
-Analiz sonucunda aşağıdaki bilgiler kullanıcıya sunulur:
+Model geliştirme süreci temel olarak şu aşamalardan oluşmuştur:
+
+1. **Veri Hazırlama:** Medikal görüntüler ve karşılık gelen işaretlemeler (maskeler) eğitim için düzenli hâle getirildi, görüntüler boyut ve kontrast açısından standartlaştırıldı.
+2. **Model Eğitimi:** Aynı veriler üzerinde **U-Net** ve **U-Net++** modelleri ayrı ayrı eğitilerek sorunlu bölgeyi ne kadar doğru ayırabildikleri test edildi.
+3. **Karşılaştırma ve İyileştirme:** Modellerin doğruluk ve örtüşme başarımı karşılaştırıldı; en kararlı sonuç veren ağırlıklar seçilerek sisteme entegre edildi.
+4. **Ölçüm Üretimi:** Model çıktısı olan maske yalnızca görsel olarak değil, patoloji oranı, güven skoru, alan ve çevre gibi sayısal bilgilere dönüştürülerek anlamlı hâle getirildi.
+
+Bu yapı sayesinde farklı modeller sistem içinde bağımsız olarak seçilebilir ve aynı görüntü üzerindeki sonuçları karşılaştırılabilir.
+
+---
+
+## 💻 Web Arayüzü Hakkında
+
+Web arayüzü, teknik bilgisi olmayan kullanıcıların da rahatça işlem yapabileceği sade ve anlaşılır bir düzende hazırlanmıştır:
+
+- **Rolüne Özel Ekranlar:** Yönetici, doktor ve hasta giriş yaptığında yalnızca kendi iş akışına uygun menü ve sayfaları görür.
+- **Kolay Görüntü Yükleme ve İnceleme:** Doktor birkaç adımda görüntü yükleyip analizi başlatabilir; sonuçlar özet bilgi kartları hâlinde sunulur.
+- **Kaydırıcı (Slider) ile Karşılaştırma:** Orijinal medikal görüntü ile yapay zekânın işaretlediği bölge üst üste bindirilebilir; kaydırıcı yardımıyla iki görüntü arasında yumuşak geçiş yapılabilir.
+- **Anlaşılır Bildirimler ve Raporlama:** Önemli işlemler kullanıcıya renkli durum bildirimleriyle iletilir; analiz sonuçlarına doktor notu eklenip yazdırılabilir veya PDF olarak dışa aktarılabilir.
+
+---
+
+## 🔬 Analiz Sonuçları
+
+Bir medikal görüntü analiz edildiğinde ekranda şu bilgiler birlikte gösterilir:
 
 - Orijinal medikal görüntü
-- Yapay zeka segmentasyon maskesi
-- Patoloji yüzdesi
+- Yapay zekâ tarafından oluşturulan maske görüntüsü
+- Orijinal görüntü ile maskenin üst üste bindirilmiş hâli
+- Patoloji / tümör yüzdesi
 - Güven skoru
 - Patolojik alanın büyüklüğü
-- Çevre ölçümü
-- Kullanılan yapay zeka modeli
+- Çevre uzunluğu ölçümü
+- Kullanılan yapay zekâ modeli
 - Analiz tarihi
 - Doktor değerlendirmesi
 
-Orijinal görüntü ile yapay zeka tarafından oluşturulan segmentasyon maskesi üst üste bindirilerek de incelenebilir.
+---
 
-Doktor, görüntü karşılaştırma ekranındaki slider yardımıyla orijinal görüntü ile AI segmentasyonu arasında geçiş yapabilir.
+## 👥 Kullanıcı Rolleri ve Paneller
+
+PathoVision üç farklı kullanıcı rolü üzerine kuruludur ve her rol yalnızca yetkili olduğu verilere erişebilir.
+
+### 🛡️ Super Admin Paneli
+Sistemin genel yönetiminden sorumludur. Bu panel üzerinden:
+
+- Kullanıcı, doktor ve hasta hesapları yönetilir
+- Klinik tanımları ve kullanıcı rolleri kontrol edilir
+- Sistem genelindeki randevu, analiz ve güvenlik kayıtları takip edilir
+
+### 👨‍⚕️ Doktor Paneli
+Sistemin aktif olarak kullanılan ana çalışma alanıdır:
+
+- **Özet Ekranı (Dashboard):** Toplam hasta ve analiz sayısı, tamamlanan/bekleyen analizler ile bugünkü ve yaklaşan randevular tek bakışta görünür.
+- **Yeni Analiz:** Hasta TC Kimlik numarası girilir, organ ve yapay zekâ modeli seçilip görüntü yüklenir; analiz sonucu ekrana gelir ve kayıt altına alınır.
+- **Hasta Yönetimi:** Doktor kendi hastalarının temel bilgilerine, geçmiş analizlerine, kullanılan modellere ve raporlarına ulaşabilir.
+- **Randevu Yönetimi:** Hasta, tarih, saat, süre, randevu nedeni, not ve durum bilgileriyle randevu oluşturulabilir ve güncellenebilir.
+- **Analiz Detayı ve Raporlama:** Her analiz kendi detay ekranında incelenebilir; doktor değerlendirme notu eklenerek rapor kaydedilebilir ve PDF olarak alınabilir.
+- **Bildirimler:** Randevu, hesap güvenliği, şifre değişikliği ve önemli sistem olayları kullanıcıya bilgilendirme, başarı, uyarı veya kritik durum olarak bildirilir; tek tek ya da toplu olarak okundu işaretlenebilir.
+- **Profil ve Ayarlar:** Ad, soyad, e-posta, telefon, şifre, profil fotoğrafı ve çalışma saatleri bu ekrandan düzenlenir.
+
+### 🧑 Hasta Paneli
+Hastaların kendi hesaplarına ve sağlık kayıtlarına kontrollü biçimde ulaşabilmesi için tasarlanmıştır. Kişisel bilgiler, bildirimler ve ayarlar aktif olup randevular, analiz geçmişi ve klinik raporların da tek çatı altında sunulması hedeflenmektedir.
 
 ---
 
-## 👥 Rol Bazlı Panel Yapısı
-
-PathoVision, kullanıcıların sistem içerisindeki yetkilerine göre üç temel kullanıcı rolü üzerine tasarlanmıştır:
-
-- Super Admin
-- Doktor
-- Hasta
-
-Her kullanıcı yalnızca kendi rolüne ait işlemlere ve verilere erişebilir.
-
----
-
-## 🛡️ Super Admin Paneli
-
-Super Admin, sistemin genel yönetiminden sorumludur.
-
-Super Admin paneli üzerinden sistem içerisindeki kullanıcılar, doktorlar, hastalar ve klinik yapıları yönetilebilir.
-
-Başlıca özellikler:
-
-- Sistem kullanıcılarını yönetme
-- Doktor hesaplarını yönetme
-- Hasta hesaplarını yönetme
-- Klinik bilgilerini yönetme
-- Kullanıcı rollerini kontrol etme
-- Sistem genelindeki kayıtları takip etme
-- Yetkilendirme işlemlerini yönetme
-
-Rol bazlı erişim kontrolü sayesinde normal kullanıcıların Super Admin işlemlerine erişmesi engellenir.
-
----
-
-## 👨‍⚕️ Doktor Paneli
-
-Doktor paneli, PathoVision sisteminin temel çalışma alanlarından biridir.
-
-Doktorlar sisteme giriş yaptıktan sonra hastalarını, analizleri, randevuları ve hesap bilgilerini tek panel üzerinden yönetebilir.
-
-### 📊 Dashboard
-
-Dashboard ekranında doktora ait önemli bilgiler özet olarak gösterilir.
-
-Gösterilen bilgiler arasında:
-
-- Toplam hasta sayısı
-- Toplam analiz sayısı
-- Tamamlanan analizler
-- Bekleyen analizler
-- Bugünkü randevular
-- Yaklaşan randevular
-
-bulunur.
-
----
-
-### 🧠 Yeni Analiz
-
-Doktor, hastaya ait medikal görüntüyü sisteme yükleyerek yeni bir yapay zeka analizi başlatabilir.
-
-Analiz süreci genel olarak şu şekilde ilerler:
-
-1. Hastanın TC Kimlik Numarası girilir.
-2. İncelenecek organ seçilir.
-3. Kullanılacak yapay zeka modeli belirlenir.
-4. Medikal görüntü sisteme yüklenir.
-5. Görüntü yapay zeka servisine gönderilir.
-6. U-Net veya U-Net++ modeli görüntüyü analiz eder.
-7. Segmentasyon maskesi oluşturulur.
-8. Klinik metrikler hesaplanır.
-9. Analiz sonucu doktor panelinde görüntülenir.
-10. Analiz kaydı sistemde saklanır.
-
----
-
-### 👥 Hasta Yönetimi
-
-Doktor kendi hastalarını sistem üzerinden görüntüleyebilir.
-
-Hasta detay ekranı üzerinden hastaya ait geçmiş bilgiler ve analiz kayıtları incelenebilir.
-
-Başlıca bilgiler:
-
-- Hasta bilgileri
-- Geçmiş analizler
-- Analiz tarihleri
-- Kullanılan yapay zeka modelleri
-- Analiz sonuçları
-- Klinik raporlar
-
----
-
-### 📅 Randevu Yönetimi
-
-Doktorlar hastalarına ait randevuları sistem üzerinden yönetebilir.
-
-Randevularda aşağıdaki bilgiler tutulur:
-
-- Hasta
-- Tarih
-- Saat
-- Süre
-- Randevu nedeni
-- Doktor notu
-- Randevu durumu
-
-Randevular oluşturulabilir ve mevcut randevuların durumları güncellenebilir.
-
----
-
-### 📄 Analiz Detayı ve Raporlama
-
-Gerçekleştirilen her analiz ayrı bir detay ekranından görüntülenebilir.
-
-Doktor analiz detayında:
-
-- Orijinal medikal görüntüyü
-- AI segmentasyon maskesini
-- Patoloji yüzdesini
-- Güven skorunu
-- Alan ölçümünü
-- Çevre ölçümünü
-- Kullanılan modeli
-- Hasta bilgilerini
-
-inceleyebilir.
-
-Analiz sonuçları üzerinden doktor değerlendirmesi oluşturulabilir ve raporlama işlemleri gerçekleştirilebilir.
-
----
-
-### 🔔 Bildirim Sistemi
-
-PathoVision içerisinde merkezi bir bildirim sistemi bulunmaktadır.
-
-Sistem içerisinde gerçekleşen önemli olaylar sonucunda kullanıcıya otomatik bildirim oluşturulur.
-
-Bildirimler aşağıdaki seviyelere ayrılır:
-
-- `info`
-- `success`
-- `warning`
-- `danger`
-
-Bildirim sistemi;
-
-- Randevu işlemleri
-- Hesap güvenliği
-- Şifre değişikliği
-- Sistem olayları
-- Önemli kullanıcı işlemleri
-
-gibi durumlarda kullanıcıyı bilgilendirmek için kullanılır.
-
-Kullanıcılar bildirimleri tek tek okuyabilir veya tüm bildirimleri toplu olarak okundu şeklinde işaretleyebilir.
-
----
-
-### ⚙️ Profil ve Hesap Ayarları
-
-Doktor kendi hesap bilgilerini Ayarlar ekranı üzerinden yönetebilir.
-
-Desteklenen işlemler:
-
-- Ad güncelleme
-- Soyad güncelleme
-- E-posta güncelleme
-- Telefon güncelleme
-- Profil fotoğrafı yükleme
-- Profil fotoğrafını değiştirme
-- Profil fotoğrafını kaldırma
-- Şifre değiştirme
-- Çalışma saatlerini düzenleme
-
-Profil fotoğrafları sunucudaki `uploads/profile` klasöründe saklanır.
-
-Veritabanında ise kullanıcının profil fotoğrafına ait dosya yolu tutulur.
-
----
-
-## 🧑 Hasta Paneli
-
-Hasta rolü, hastaların kendi hesaplarına ve kendilerine ait sağlık kayıtlarına kontrollü şekilde erişebilmesi amacıyla sistem mimarisinde bulunmaktadır.
-
-Hasta paneli için sistem içerisinde aşağıdaki yapıların kullanılması hedeflenmektedir:
-
-- Kişisel bilgiler
-- Randevular
-- Analiz geçmişi
-- Klinik raporlar
-- Bildirimler
-
-Rol bazlı yetkilendirme sayesinde hasta yalnızca kendisine ait verilere erişebilir.
-
----
-
-## 🏗️ Sistem Mimarisi
-
-PathoVision, farklı servislerin birlikte çalıştığı modüler bir mimariye sahiptir.
-
-```text
-┌───────────────────────────┐
-│          React            │
-│         Frontend          │
-└─────────────┬─────────────┘
-              │
-              │ REST API
-              ▼
-┌───────────────────────────┐
-│      Node.js / Express    │
-│          Backend          │
-└─────────────┬─────────────┘
-              │
-       ┌──────┴──────┐
-       │             │
-       ▼             ▼
-┌─────────────┐  ┌────────────────┐
-│ PostgreSQL  │  │ Python AI API  │
-│  Database   │  │    FastAPI     │
-└─────────────┘  └───────┬────────┘
-                          │
-                          ▼
-                 ┌────────────────┐
-                 │ U-Net / U-Net++│
-                 │ TensorFlow     │
-                 └────────────────┘
-```
-
-Frontend tarafında React kullanılırken, ana backend işlemleri Node.js ve Express üzerinden gerçekleştirilmektedir.
-
-Yapay zeka işlemleri ise Python ve FastAPI kullanılarak ayrı bir servis olarak çalışmaktadır.
-
-Bu yapı sayesinde web uygulaması ile yapay zeka modeli birbirinden bağımsız olarak geliştirilebilir.
+## 🔄 Sistem Nasıl Çalışır?
+
+1. Doktor web arayüzünden hastaya ait medikal görüntüyü seçer ve analizi başlatır.
+2. Görüntü arka plandaki sunucu üzerinden ayrı olarak çalışan yapay zekâ servisine iletilir.
+3. Yapay zekâ servisi görüntüyü uygun hâle getirir, seçilen **U-Net** veya **U-Net++** modeliyle analiz eder ve ölçümleri hesaplar.
+4. Üretilen maske ve sayısal sonuçlar veritabanına kaydedilir.
+5. Sonuçlar doktor panelinde görsel ve anlaşılır kartlar hâlinde sunulur.
 
 ---
 
 ## 🛠️ Kullanılan Teknolojiler
 
-### Frontend
-
-- React
-- React Router
-- Axios
-- CSS Modules
-- JavaScript
-- Vite
-
-### Backend
-
-- Node.js
-- Express.js
-- Sequelize ORM
-- REST API
-- JWT Authentication
-- Multer
-
-### Veritabanı
-
-- PostgreSQL
-
-### Yapay Zeka
-
-- Python
-- FastAPI
-- TensorFlow
-- Keras
-- U-Net
-- U-Net++
-- NumPy
-- OpenCV
-- Scikit-Image
-- Matplotlib
+- **Web Arayüzü:** React, JavaScript
+- **Sunucu Tarafı:** Node.js, Express
+- **Veritabanı:** PostgreSQL
+- **Yapay Zekâ:** Python, TensorFlow, U-Net, U-Net++
+- **Çalıştırma Ortamı:** Docker
 
 ---
 
 ## 🔐 Güvenlik
 
-PathoVision içerisinde kullanıcı ve sağlık verilerinin korunması amacıyla çeşitli güvenlik mekanizmaları kullanılmaktadır.
+Kullanıcı ve sağlık verilerini korumak için temel güvenlik önlemleri uygulanmıştır:
 
-Başlıca güvenlik önlemleri:
-
-- JWT tabanlı kimlik doğrulama
-- Rol bazlı yetkilendirme
-- Şifrelerin bcrypt ile hashlenmesi
-- Yetkisiz API erişimlerinin engellenmesi
-- Dosya formatı kontrolü
-- Dosya boyutu kontrolü
-- Kullanıcı bazlı veri erişimi
-- Middleware tabanlı endpoint koruması
+- Şifreler açık metin olarak değil, güvenli şekilde şifrelenerek saklanır
+- Yetkisiz kullanıcıların korumalı sayfalara ve diğer rollerin verilerine erişmesi engellenir
+- Oturumlar belirli süre sonunda ve tarayıcı sekmesi kapatıldığında otomatik olarak sonlanır
+- Yüklenen dosyalar format ve boyut açısından kontrol edilir
 
 ---
 
-## 📂 Proje Yapısı
+## 🚀 Projenin Amacı
 
-Projenin genel yapısı aşağıdaki gibidir:
-
-```text
-📦 PathoVision
-│
-├── 📂 frontend
-│   └── React tabanlı web arayüzü
-│
-├── 📂 backend
-│   ├── controllers
-│   ├── models
-│   ├── routes
-│   ├── services
-│   ├── middlewares
-│   ├── config
-│   └── uploads
-│
-├── 📂 ai_engine
-│   ├── model yükleme
-│   ├── görüntü işleme
-│   ├── segmentasyon
-│   ├── metrik hesaplama
-│   └── saved_models
-│
-├── 📂 dataset
-│   └── Eğitim ve test görüntüleri
-│
-├── 📂 docs
-│   └── Proje sonuçları ve dokümantasyon
-│
-└── 📄 README.md
-```
-
----
-
-## 🔄 Analiz Akışı
-
-PathoVision içerisinde medikal görüntünün analiz süreci aşağıdaki mimari üzerinden gerçekleşir:
-
-```text
-Medikal Görüntü
-       │
-       ▼
-React Frontend
-       │
-       ▼
-Node.js / Express Backend
-       │
-       ▼
-FastAPI AI Servisi
-       │
-       ▼
-U-Net / U-Net++
-       │
-       ▼
-Segmentasyon Maskesi
-       │
-       ▼
-Klinik Metrikler
-       │
-       ▼
-PostgreSQL
-       │
-       ▼
-Doktor Paneli
-```
-
----
-
-## 📊 Segmentasyon Süreci
-
-Yapay zeka analiz süreci genel olarak aşağıdaki adımlardan oluşmaktadır:
-
-1. Medikal görüntü sisteme yüklenir.
-2. Görüntü backend üzerinden AI servisine gönderilir.
-3. Görüntü modele uygun şekilde ön işleme tabi tutulur.
-4. Seçilen U-Net veya U-Net++ modeli tahmin gerçekleştirir.
-5. Segmentasyon maskesi oluşturulur.
-6. Maske üzerinden gerekli ölçümler hesaplanır.
-7. Analiz sonuçları backend'e gönderilir.
-8. Sonuçlar veritabanına kaydedilir.
-9. Doktor panelinde görselleştirilir.
-
----
-
-## 🚀 Projenin Geliştirilme Amacı
-
-PathoVision;
-
-**Yapay Zeka + Web Teknolojileri + Sağlık Bilişimi**
-
-alanlarının bir araya getirildiği kapsamlı bir yazılım projesidir.
-
-Projede yalnızca bir yapay zeka modeli geliştirmek yerine, geliştirilen modelin gerçek bir web uygulaması içerisinde kullanılabileceği uçtan uca bir sistem oluşturulması amaçlanmıştır.
-
-Proje kapsamında:
-
-- Yapay zeka modeli geliştirme
-- Medikal görüntü segmentasyonu
-- Model servisleştirme
-- REST API geliştirme
-- Veritabanı tasarımı
-- Frontend geliştirme
-- Kullanıcı kimlik doğrulama
-- Rol bazlı yetkilendirme
-- Hasta yönetimi
-- Randevu yönetimi
-- Bildirim sistemi
-- Profil yönetimi
-- Raporlama
-
-gibi farklı yazılım geliştirme süreçleri tek bir sistem içerisinde bir araya getirilmiştir.
+PathoVision; **yapay zekâ**, **web geliştirme** ve **sağlık bilişimi** alanlarını bir araya getiren kapsamlı bir yazılım projesidir. Amaç, geliştirilen derin öğrenme modellerinin yalnızca deney ortamında kalmayıp doktorların kullanabileceği, düzenli ve güvenilir bir web uygulaması içinde uçtan uca çalıştığını göstermektir.
 
 ---
 
 ## ⚠️ Uyarı
 
-Bu proje eğitim ve araştırma amacıyla geliştirilmiştir.
-
-PathoVision tarafından oluşturulan yapay zeka sonuçları profesyonel tıbbi değerlendirme veya kesin tanı yerine kullanılmamalıdır.
+Bu proje eğitim ve araştırma amacıyla geliştirilmiştir. PathoVision tarafından üretilen yapay zekâ sonuçları profesyonel tıbbi değerlendirme veya kesin tanı yerine geçmez.
