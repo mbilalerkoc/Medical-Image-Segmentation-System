@@ -3,16 +3,11 @@ import { useNavigate } from "react-router-dom";
 import NotificationMenu from "./NotificationMenu";
 import useNotifications from "../../../hooks/useNotifications";
 import { getProfilePhotoUrl } from "../../../services/settingsService";
+import { clearAuth, getUser } from "../../../utils/authStorage";
 import styles from "./Navbar.module.css";
+import api from "../../../services/api";
 
-const getStoredUser = () => {
-  try {
-    return JSON.parse(localStorage.getItem("user")) || {};
-  } catch (error) {
-    console.error("Kullanıcı bilgisi okunamadı:", error);
-    return {};
-  }
-};
+const getStoredUser = () => getUser() || {};
 
 const Navbar = ({ title }) => {
   const navigate = useNavigate();
@@ -28,11 +23,9 @@ const Navbar = ({ title }) => {
     };
 
     window.addEventListener("userUpdated", syncUser);
-    window.addEventListener("storage", syncUser);
 
     return () => {
       window.removeEventListener("userUpdated", syncUser);
-      window.removeEventListener("storage", syncUser);
     };
   }, []);
 
@@ -73,13 +66,16 @@ const Navbar = ({ title }) => {
   const accountLabel = getAccountLabel();
   const profilePhoto = getProfilePhotoUrl(user.profil_resmi);
 
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-
-    clearUnreadCount();
-
-    navigate("/login", { replace: true });
+  const handleLogout = async () => {
+    try {
+      await api.post("/auth/logout");
+    } catch (error) {
+      console.error("Sunucu oturum kapatma uyarısı:", error);
+    } finally {
+      clearAuth();
+      clearUnreadCount();
+      navigate("/login", { replace: true });
+    }
   };
 
   return (
@@ -166,6 +162,11 @@ const Navbar = ({ title }) => {
 
                   if (user.rol === "hasta") {
                     navigate("/patient/settings");
+                    return;
+                  }
+
+                  if (user.rol === "superadmin") {
+                    navigate("/admin/settings");
                     return;
                   }
 

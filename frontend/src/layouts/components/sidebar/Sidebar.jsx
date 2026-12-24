@@ -1,6 +1,7 @@
 import React from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import navigationConfig from "../../../config/navigationConfig";
+import { getUser } from "../../../utils/authStorage";
 import styles from "./Sidebar.module.css";
 
 const menuIcons = {
@@ -162,19 +163,29 @@ const menuIcons = {
       />
     </svg>
   ),
+  security: (
+    <svg
+      width="21"
+      height="21"
+      fill="none"
+      stroke="currentColor"
+      viewBox="0 0 24 24"
+    >
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="1.8"
+        d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4zm-2.5 9.5l2 2 3.5-4"
+      />
+    </svg>
+  ),
 };
 
 const Sidebar = ({ collapsed, onToggleSidebar }) => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  let user = {};
-
-  try {
-    user = JSON.parse(localStorage.getItem("user")) || {};
-  } catch (error) {
-    console.error("Kullanıcı bilgisi okunamadı:", error);
-  }
+  const user = getUser() || {};
 
   const menuItems = navigationConfig[user.rol] || [];
 

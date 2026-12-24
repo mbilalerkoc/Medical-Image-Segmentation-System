@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 
 import DashboardLayout from "../../../layouts/DashboardLayout";
 import { predictAnalysis } from "../../../services/analysisService";
+import { getUser } from "../../../utils/authStorage";
 import useToast from "../../../hooks/useToast";
 import styles from "./NewAnalysis.module.css";
 
@@ -37,17 +38,10 @@ const NewAnalysis = () => {
 
   /* KULLANICI KLİNİK BİLGİSİ */
   useEffect(() => {
-    try {
-      const userStr = localStorage.getItem("user");
-      if (!userStr) return;
+    const userObj = getUser();
 
-      const userObj = JSON.parse(userStr);
-
-      if (userObj.klinik_id) {
-        setDoktorKlinikId(userObj.klinik_id);
-      }
-    } catch (error) {
-      console.error("Kullanıcı bilgisi okunamadı:", error);
+    if (userObj?.klinik_id) {
+      setDoktorKlinikId(userObj.klinik_id);
     }
   }, []);
 

@@ -1,0 +1,196 @@
+.page {
+    max-width: var(--content-max-width);
+    margin: 0 auto;
+    padding: 10px 10px 40px;
+}
+
+.header,
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.header {
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.header h1 {
+    margin: 0;
+    color: var(--text-heading);
+    font-size: var(--font-size-page-title);
+}
+
+.header p {
+    margin: 4px 0 0;
+    color: var(--text-muted);
+}
+
+.row button,
+.row select,
+.row input,
+.error button {
+    padding: 9px 14px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background: var(--surface-white);
+    color: var(--text-primary);
+    cursor: pointer;
+}
+
+.row button.primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--text-white);
+}
+
+.filters {
+    composes: row;
+    margin-bottom: 20px;
+}
+
+.error {
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    border-radius: var(--radius-md);
+    background: var(--danger-bg);
+    color: var(--danger);
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.stat {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 18px;
+    border: 1px solid var(--border-default);
+    border-top: 4px solid var(--c);
+    border-radius: var(--radius-xl);
+    background: var(--surface-primary);
+    color: var(--text-secondary);
+    text-align: left;
+}
+
+.stat strong {
+    color: var(--text-heading);
+    font-size: 34px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+button.stat {
+    cursor: pointer;
+}
+
+button.stat:hover {
+    border-color: var(--c);
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    gap: 18px;
+}
+
+.card {
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-2xl);
+    background: var(--surface-primary);
+}
+
+.card h2 {
+    margin: 0 0 14px;
+    color: var(--text-heading);
+    font-size: var(--font-size-xl);
+}
+
+.wide {
+    grid-column: 1 / -1;
+}
+
+.total {
+    font-size: 28px;
+    font-weight: 800;
+    fill: var(--text-heading);
+}
+
+.empty {
+    display: grid;
+    place-items: center;
+    min-height: 200px;
+    color: var(--text-muted);
+}
+
+.list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-top: 1px solid var(--border-light);
+}
+
+.list button {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text-heading);
+    text-align: left;
+}
+
+.list button:enabled {
+    cursor: pointer;
+}
+
+.list small {
+    color: var(--text-muted);
+}
+
+.badge {
+    padding: 5px 10px;
+    border-radius: var(--radius-full);
+    background: var(--surface-secondary);
+    font-size: var(--font-size-xs);
+    white-space: nowrap;
+}
+
+.bekliyor {
+    background: var(--warning-bg);
+    color: var(--warning);
+}
+
+.onaylandi {
+    background: var(--info-bg);
+    color: var(--info);
+}
+
+.tamamlandi {
+    background: var(--success-bg);
+    color: var(--success);
+}
+
+.iptal_edildi {
+    background: var(--danger-bg);
+    color: var(--danger);
+}

@@ -10,6 +10,11 @@ import {
   getProfilePhotoUrl,
 } from "../../../services/settingsService";
 
+import {
+  getUser,
+  setUser as setStoredUser,
+} from "../../../utils/authStorage";
+
 import useToast from "../../../hooks/useToast";
 
 import styles from "./Settings.module.css";
@@ -45,55 +50,39 @@ const Settings = () => {
   const [passwordSaving, setPasswordSaving] = useState(false);
 
   useEffect(() => {
-    const userStr = localStorage.getItem("user");
+    const userObj = getUser();
 
-    if (!userStr) {
+    if (!userObj) {
       return;
     }
 
-    try {
-      const userObj = JSON.parse(userStr);
+    const currentUser = {
+      ad: userObj.ad || "",
+      soyad: userObj.soyad || "",
+      email: userObj.email || "",
+      telefon: userObj.telefon || "",
+      profil_resmi: userObj.profil_resmi || "",
+    };
 
-      const currentUser = {
-        ad: userObj.ad || "",
-        soyad: userObj.soyad || "",
-        email: userObj.email || "",
-        telefon: userObj.telefon || "",
-        profil_resmi: userObj.profil_resmi || "",
-      };
+    setUser(currentUser);
 
-      setUser(currentUser);
-
-      setEditForm({
-        ad: currentUser.ad,
-        soyad: currentUser.soyad,
-        email: currentUser.email,
-        telefon: currentUser.telefon,
-      });
-    } catch (error) {
-      console.error("Kullanıcı bilgisi okunamadı:", error);
-
-      toast.error("Kullanıcı bilgileri okunamadı.");
-    }
-  }, [toast]);
+    setEditForm({
+      ad: currentUser.ad,
+      soyad: currentUser.soyad,
+      email: currentUser.email,
+      telefon: currentUser.telefon,
+    });
+  }, []);
 
   const updateLocalUser = (data) => {
-    let oldUser = {};
-
-    try {
-      const userStr = localStorage.getItem("user");
-
-      oldUser = userStr ? JSON.parse(userStr) : {};
-    } catch {
-      oldUser = {};
-    }
+    const oldUser = getUser() || {};
 
     const updatedUser = {
       ...oldUser,
       ...data,
     };
 
-    localStorage.setItem("user", JSON.stringify(updatedUser));
+    setStoredUser(updatedUser);
 
     window.dispatchEvent(new Event("userUpdated"));
 

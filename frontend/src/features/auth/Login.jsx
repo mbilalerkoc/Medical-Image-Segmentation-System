@@ -1,6 +1,11 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { loginUser } from "../../services/authService";
+import {
+  clearLegacyAuth,
+  getHomePathByRole,
+  setAuth,
+} from "../../utils/authStorage";
 import useToast from "../../hooks/useToast";
 import useNotifications from "../../hooks/useNotifications";
 import styles from "./Login.module.css";
@@ -13,6 +18,10 @@ const Login = () => {
   const [email, setEmail] = useState("");
   const [sifre, setSifre] = useState("");
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    clearLegacyAuth();
+  }, []);
 
   // GİRİŞ
   const handleLogin = async (e) => {
@@ -28,31 +37,22 @@ const Login = () => {
         return;
       }
 
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("user", JSON.stringify(data.kullanici));
+      const role = data.kullanici?.rol;
+      const targetPath = getHomePathByRole(role);
+
+      if (targetPath === "/login") {
+        toast.warning("Kullanıcı rolü tanımlanamadı.");
+        return;
+      }
+
+      setAuth(data.token, data.kullanici);
 
       await refreshUnreadCount();
 
-      const role = data.kullanici?.rol;
-
-      if (role === "doktor") {
-        toast.success("Giriş başarılı.");
-        navigate("/dashboard", { replace: true });
-        return;
-      }
-
-      if (role === "hasta") {
-        toast.success("Giriş başarılı.");
-        navigate("/patient/dashboard", { replace: true });
-        return;
-      }
-
-      if (role === "superadmin") {
-        toast.warning("Yönetici paneli henüz hazırlanmadı.");
-        return;
-      }
-
-      toast.warning("Kullanıcı rolü tanımlanamadı.");
+      toast.success(
+        role === "superadmin" ? "Yönetici girişi başarılı." : "Giriş başarılı.",
+      );
+      navigate(targetPath, { replace: true });
     } catch (error) {
       console.error("Giriş hatası:", error);
       toast.error(

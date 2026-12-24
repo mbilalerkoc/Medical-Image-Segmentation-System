@@ -1,4 +1,5 @@
 const authService = require("../services/authService");
+const { getRequestMeta } = require("../utils/requestMeta");
 
 const handleError = (res, error, defaultMessage, logLabel) => {
   console.error(`${logLabel}:`, error.message);
@@ -17,8 +18,9 @@ const handleError = (res, error, defaultMessage, logLabel) => {
 exports.login = async (req, res) => {
   try {
     const { email, sifre } = req.body;
+    const meta = getRequestMeta(req);
 
-    const result = await authService.login(email, sifre);
+    const result = await authService.login(email, sifre, meta);
 
     return res.status(200).json({
       basarili: true,
@@ -30,11 +32,26 @@ exports.login = async (req, res) => {
   }
 };
 
+exports.logout = async (req, res) => {
+  try {
+    const meta = getRequestMeta(req);
+    await authService.logout(req.user, req.sessionId, meta);
+
+    return res.status(200).json({
+      basarili: true,
+      mesaj: "Oturum başarıyla kapatıldı.",
+    });
+  } catch (error) {
+    return handleError(res, error, "Çıkış işlemi başarısız.", "LOGOUT HATASI");
+  }
+};
+
 exports.setPassword = async (req, res) => {
   try {
     const { token, sifre } = req.body;
+    const meta = getRequestMeta(req);
 
-    const result = await authService.setPassword(token, sifre);
+    const result = await authService.setPassword(token, sifre, meta);
 
     return res.status(200).json({
       basarili: true,
@@ -53,12 +70,17 @@ exports.setPassword = async (req, res) => {
 
 exports.createDoctor = async (req, res) => {
   try {
-    const doctor = await authService.createDoctor(req.body);
+    const meta = getRequestMeta(req);
+    const result = await authService.createDoctor(req.body, req.user, meta);
 
     return res.status(201).json({
       basarili: true,
-      mesaj: "Doktor kaydı başarıyla oluşturuldu ve kliniğe bağlandı.",
-      doktor: doctor,
+      mesaj: result.mailSent
+        ? "Doktor kaydı oluşturuldu ve davet e-postası gönderildi."
+        : "Doktor kaydı oluşturuldu ancak davet e-postası gönderilemedi.",
+      doktor: result.doktor,
+      mail_gonderildi: result.mailSent,
+      invite_link: result.inviteLink,
     });
   } catch (error) {
     console.error("DOKTOR KAYIT HATASI:", error.message);
@@ -77,4 +99,10 @@ exports.createDoctor = async (req, res) => {
           }),
     });
   }
+};
+exports.me = (req, res) => {
+  return res.status(200).json({
+    basarili: true,
+    kullanici: req.user,
+  });
 };

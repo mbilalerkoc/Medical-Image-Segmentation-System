@@ -19,72 +19,61 @@ import PatientReportDetail from "./features/patient/reports/ReportDetail";
 import PatientAppointments from "./features/patient/appointments/Appointments";
 import PatientSettings from "./features/patient/settings/Settings";
 
-import Notifications from "./features/notifications/Notifications";
+import AdminDashboard from "./features/admin/dashboard/Dashboard";
+import AdminClinics from "./features/admin/clinics/Clinics";
+import AdminDoctors from "./features/admin/doctors/Doctors";
+import AdminPatients from "./features/admin/patients/Patients";
+import AdminAppointments from "./features/admin/appointments/Appointments";
+import AdminAnalyses from "./features/admin/analyses/Analyses";
+import AdminSecurity from "./features/admin/security/SecurityLogs";
+import AdminSettings from "./features/admin/settings/Settings";
 
+import Notifications from "./features/notifications/Notifications";
 import RoleRoute from "./routes/RoleRoute";
 
+import {
+  clearLegacyAuth,
+  getHomePathByRole,
+  getToken,
+  getUser,
+} from "./utils/authStorage";
+
 const getHomePath = () => {
-  const token = localStorage.getItem("token");
+  clearLegacyAuth();
+  const token = getToken();
+  const user = getUser();
 
-  if (!token) {
+  if (!token || !user) {
     return "/login";
   }
 
-  try {
-    const user = JSON.parse(localStorage.getItem("user")) || {};
-
-    if (user.rol === "doktor") {
-      return "/dashboard";
-    }
-
-    if (user.rol === "hasta") {
-      return "/patient/dashboard";
-    }
-
-    return "/login";
-  } catch (error) {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-
-    return "/login";
-  }
+  return getHomePathByRole(user.rol);
 };
 
 const App = () => {
   return (
     <Routes>
       <Route path="/" element={<Navigate to={getHomePath()} replace />} />
-
       <Route path="/login" element={<Login />} />
-
       <Route path="/set-password" element={<SetPassword />} />
 
-      <Route element={<RoleRoute />}>
+      <Route element={<RoleRoute verifySession />}>
         <Route path="/notifications" element={<Notifications />} />
 
         <Route element={<RoleRoute allowedRoles={["doktor"]} />}>
           <Route path="/dashboard" element={<DoctorDashboard />} />
-
           <Route path="/analyze" element={<NewAnalysis />} />
-
           <Route path="/patients" element={<PatientList />} />
-
           <Route path="/patients/:id" element={<PatientDetail />} />
-
           <Route path="/analyses/:id" element={<AnalysisDetail />} />
-
           <Route path="/appointments" element={<Appointments />} />
-
           <Route path="/settings" element={<Settings />} />
         </Route>
 
         <Route element={<RoleRoute allowedRoles={["hasta"]} />}>
           <Route path="/patient/dashboard" element={<PatientDashboard />} />
-
           <Route path="/patient/analyses" element={<PatientAnalyses />} />
-
           <Route path="/patient/reports" element={<PatientReports />} />
-
           <Route
             path="/patient/reports/:id"
             element={<PatientReportDetail />}
@@ -96,8 +85,20 @@ const App = () => {
           <Route path="/patient/settings" element={<PatientSettings />} />
         </Route>
 
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route element={<RoleRoute allowedRoles={["superadmin"]} />}>
+          <Route path="/admin/dashboard" element={<AdminDashboard />} />
+          <Route path="/admin/clinics" element={<AdminClinics />} />
+          <Route path="/admin/doctors" element={<AdminDoctors />} />
+          <Route path="/admin/patients" element={<AdminPatients />} />
+          <Route path="/admin/appointments" element={<AdminAppointments />} />
+          <Route path="/admin/analyses" element={<AdminAnalyses />} />
+          <Route path="/admin/security" element={<AdminSecurity />} />
+          <Route path="/admin/settings" element={<AdminSettings />} />
+        </Route>
+
+        
       </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 };

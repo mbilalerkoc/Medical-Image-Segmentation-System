@@ -1,5 +1,4 @@
-import React, { useEffect, useState } from "react";
-
+import React, { useEffect, useRef, useState } from "react";
 import { getPatients } from "../../../../services/patientService";
 import {
   createAppointment,
@@ -11,6 +10,7 @@ import styles from "./NewAppointmentModal.module.css";
 
 const NewAppointmentModal = ({ isOpen, onClose, onCreated }) => {
   const toast = useToast();
+  const toastRef = useRef(toast);
 
   const [patients, setPatients] = useState([]);
   const [slots, setSlots] = useState([]);
@@ -32,31 +32,41 @@ const NewAppointmentModal = ({ isOpen, onClose, onCreated }) => {
   useEffect(() => {
     if (!isOpen) return;
 
+    let active = true;
+
     const loadPatients = async () => {
       try {
         setLoadingPatients(true);
 
         const data = await getPatients();
+        if (!active) return;
 
         if (!data.basarili) {
-          toast.error(data.mesaj || "Hastalar alınamadı.");
+          toastRef.current.error(data.mesaj || "Hastalar alınamadı.");
           return;
         }
 
         setPatients(data.hastalar || []);
       } catch (error) {
+        if (!active) return;
         console.error("Hasta yükleme hatası:", error);
-        toast.error(
+        toastRef.current.error(
           error.response?.data?.mesaj ||
             "Hastalar yüklenirken bir hata oluştu.",
         );
       } finally {
-        setLoadingPatients(false);
+        if (active) {
+          setLoadingPatients(false);
+        }
       }
     };
 
     loadPatients();
-  }, [isOpen, toast]);
+
+    return () => {
+      active = false;
+    };
+  }, [isOpen]);
 
   // MÜSAİT SAATLERİ GETİR
   useEffect(() => {
@@ -64,6 +74,8 @@ const NewAppointmentModal = ({ isOpen, onClose, onCreated }) => {
       setSlots([]);
       return;
     }
+
+    let active = true;
 
     const loadSlots = async () => {
       try {
@@ -74,45 +86,36 @@ const NewAppointmentModal = ({ isOpen, onClose, onCreated }) => {
           form.tarih,
           Number(form.sure_dakika),
         );
+        if (!active) return;
 
         if (!data.basarili) {
           setSlots([]);
-          toast.error(data.mesaj || "Müsait saatler alınamadı.");
+          toastRef.current.error(data.mesaj || "Müsait saatler alınamadı.");
           return;
         }
 
         setSlots(data.saatler || []);
       } catch (error) {
+        if (!active) return;
         console.error("Müsait saat yükleme hatası:", error);
         setSlots([]);
-        toast.error(
+        toastRef.current.error(
           error.response?.data?.mesaj ||
             "Müsait saatler alınırken bir hata oluştu.",
         );
       } finally {
-        setLoadingSlots(false);
+        if (active) {
+          setLoadingSlots(false);
+        }
       }
     };
 
     loadSlots();
-  }, [isOpen, form.tarih, form.sure_dakika, toast]);
 
-  // MODAL KAPANINCA TEMİZLE
-  useEffect(() => {
-    if (isOpen) return;
-
-    setForm({
-      hasta_id: "",
-      tarih: "",
-      saat: "",
-      sure_dakika: "30",
-      randevu_nedeni: "",
-      notlar: "",
-    });
-
-    setSlots([]);
-    setValidationError("");
-  }, [isOpen]);
+    return () => {
+      active = false;
+    };
+  }, [isOpen, form.tarih, form.sure_dakika]);
 
   // INPUT DEĞİŞİKLİĞİ
   const handleChange = (e) => {

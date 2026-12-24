@@ -358,7 +358,7 @@ CREATE TABLE public.patients (
     kan_grubu character varying(5),
     user_id integer,
     tc_kimlik character varying(11),
-    CONSTRAINT patients_cinsiyet_check CHECK (((cinsiyet)::text = ANY ((ARRAY['Erkek'::character varying, 'Kadin'::character varying])::text[]))),
+    CONSTRAINT patients_cinsiyet_check CHECK ((((cinsiyet)::text = ANY ((ARRAY['erkek'::character varying, 'kadin'::character varying])::text[])) OR (cinsiyet IS NULL))),
     CONSTRAINT patients_kan_grubu_check CHECK (((kan_grubu)::text = ANY ((ARRAY['A+'::character varying, 'A-'::character varying, 'B+'::character varying, 'B-'::character varying, 'AB+'::character varying, 'AB-'::character varying, '0+'::character varying, '0-'::character varying])::text[])))
 );
 

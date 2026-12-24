@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 
 import { createReport } from "../../../../services/analysisService";
+import { getUser } from "../../../../utils/authStorage";
 
 import useToast from "../../../../hooks/useToast";
 import styles from "./ReportModal.module.css";
@@ -45,17 +46,8 @@ const ReportModal = ({
       return;
     }
 
-    let doktorId = null;
-
-    try {
-      const userStr = localStorage.getItem("user");
-
-      const userObj = userStr ? JSON.parse(userStr) : null;
-
-      doktorId = userObj?.id;
-    } catch (error) {
-      console.error("Kullanıcı bilgisi okunamadı:", error);
-    }
+    const userObj = getUser();
+    const doktorId = userObj?.id;
 
     if (!doktorId) {
       toast.error("Doktor bilgisi bulunamadı. Lütfen tekrar giriş yapın.");

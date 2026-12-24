@@ -40,3 +40,5 @@ Thumbs.db
 
 # Projeye özel kullanılmayan dosya
 demo/en_iyileri_kaydet.py
+
+docker/postgres/*.sql

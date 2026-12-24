@@ -1,8 +1,8 @@
-// Python bağımlılıklarını listeler.
+# Python bağımlılıklarını listeler.
 fastapi
 uvicorn
 python-multipart
-tensorflow
-opencv-python
+tensorflow-cpu
+opencv-python-headless
 numpy
 Pillow

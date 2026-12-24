@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useEffect, useState } from "react";
 
 import { getUnreadCount } from "../services/notificationService";
+import { getToken } from "../utils/authStorage";
 
 export const NotificationContext = createContext(null);
 
@@ -8,6 +9,11 @@ export const NotificationProvider = ({ children }) => {
   const [unreadCount, setUnreadCount] = useState(0);
 
   const refreshUnreadCount = useCallback(async () => {
+    if (!getToken()) {
+      setUnreadCount(0);
+      return;
+    }
+
     try {
       const data = await getUnreadCount();
 
@@ -29,7 +35,7 @@ export const NotificationProvider = ({ children }) => {
 
   useEffect(() => {
     const refreshIfAuthenticated = () => {
-      if (localStorage.getItem("token")) {
+      if (getToken()) {
         refreshUnreadCount();
       } else {
         setUnreadCount(0);

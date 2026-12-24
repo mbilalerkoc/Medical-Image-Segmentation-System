@@ -1,10 +1,15 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   useNavigate,
   useSearchParams,
 } from "react-router-dom";
 
 import { setPassword } from "../../../services/authService";
+import {
+  clearLegacyAuth,
+  getHomePathByRole,
+  setAuth,
+} from "../../../utils/authStorage";
 import useToast from "../../../hooks/useToast";
 
 import styles from "./SetPassword.module.css";
@@ -20,6 +25,10 @@ const SetPassword = () => {
   const [loading, setLoading] = useState(false);
 
   const token = searchParams.get("token");
+
+  useEffect(() => {
+    clearLegacyAuth();
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -51,24 +60,21 @@ const SetPassword = () => {
         return;
       }
 
-      localStorage.setItem("token", data.token);
-      localStorage.setItem(
-        "user",
-        JSON.stringify(data.kullanici),
-      );
+      if (data.token && data.kullanici) {
+        setAuth(data.token, data.kullanici);
+      } else {
+        clearLegacyAuth();
+      }
 
       toast.success(
         "Şifreniz başarıyla oluşturuldu.",
       );
 
-      if (data.kullanici?.rol === "hasta") {
-        navigate("/patient/dashboard", {
-          replace: true,
-        });
-        return;
-      }
+      const targetPath = data.token
+        ? getHomePathByRole(data.kullanici?.rol)
+        : "/login";
 
-      navigate("/", {
+      navigate(targetPath, {
         replace: true,
       });
     } catch (error) {
